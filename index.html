@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Systems Learning Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0 20px 20px 0;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e1e1e1;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .topic-list {
+            list-style: none;
+        }
+
+        .topic-item {
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .topic-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: all 0.5s;
+        }
+
+        .topic-item:hover::before {
+            left: 100%;
+        }
+
+        .topic-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .topic-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .topic-counter {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            float: right;
+            margin-top: 2px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 300px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .content-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(10px);
+        }
+
+        .content-header h2 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .content-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .questions-container {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .questions-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .question-header:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        }
+
+        .question-header h3 {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin: 0;
+            padding-right: 30px;
+            line-height: 1.4;
+        }
+
+        .toggle-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+        }
+
+        .question-card.active .toggle-icon {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .question-content {
+            display: none;
+            padding: 25px;
+            background: white;
+            border-top: 3px solid #667eea;
+        }
+
+        .question-card.active .question-content {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; padding: 0 25px; }
+            to { opacity: 1; max-height: 500px; padding: 25px; }
+        }
+
+        .answer-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .answer-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .answer-text {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .explanation-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #f093fb;
+        }
+
+        .explanation-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .explanation-text {
+            color: #555;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+
+        .no-questions {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 1.2em;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.3em;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .welcome-message h2 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+                border-radius: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .container {
+                flex-direction: column;
+            }
+        }
+
+        .highlight {
+            background: yellow;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🎛️ Control Systems</h1>
+                <p>Interactive Learning Hub</p>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search questions..." id="searchInput">
+                <span class="search-icon">🔍</span>
+            </div>
+            
+            <ul class="topic-list" id="topicList">
+                <!-- Topics will be populated by JavaScript -->
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <h2 id="contentTitle">Welcome to Control Systems Learning</h2>
+                <p id="contentDescription">Select a topic from the sidebar to explore questions and build your understanding step by step.</p>
+            </div>
+            
+            <div id="welcomeMessage" class="welcome-message">
+                <h2>🚀 Start Your Learning Journey</h2>
+                <p>This interactive platform organizes control systems concepts in a logical learning sequence. Start from the fundamentals and progress through increasingly complex topics.</p>
+            </div>
+            
+            <div id="questionsContainer">
+                <!-- Questions will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Control Systems Questions Data organized by learning progression
+        const controlSystemsData = {
+            "1. Fundamentals & Definitions": [
+                {
+                    question: "What is the primary function of a control system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To predict the future state of a system without any input.",
+                        B: "To use an actuation input to change the behavior of a dynamical system.",
+                        C: "To passively observe a system's evolution over time.",
+                        D: "To model a system using mathematical equations without external influence."
+                    },
+                    explanation: "A control system takes a dynamical system and applies an input, or actuation, to it. This input is used to change or control the system's behavior, directing it toward a desired state or response. This distinguishes it from a simple dynamical system, which is only observed as it evolves over time without external manipulation."
+                },
+                {
+                    question: "What is a dynamical system as defined in the provided lecture notes?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A system that remains static over time.",
+                        B: "A system that evolves over time.",
+                        C: "A system that can only be described by a transfer function.",
+                        D: "A system that has no inputs or outputs."
+                    },
+                    explanation: "According to the lecture, a dynamical system is a system that evolves over time and is not static. The lecture illustrates this with a pendulum, where its position and velocity change over time. This evolution can be observed, and its response can be measured."
+                },
+                {
+                    question: "What is the definition of an equilibrium point for a system?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A point where the system's output is zero.",
+                        B: "A point where the system's input is zero.",
+                        C: "A point where the state of the system does not change over time.",
+                        D: "A point where the system's eigenvalues are all negative."
+                    },
+                    explanation: "An equilibrium point of a system is a state where, if the system starts there, it will remain there indefinitely. Mathematically, for a system described by ẋ = f(x), an equilibrium point 'a' is where f(a) = 0. The lecture provides examples for both linear and non-linear systems, such as the pendulum having multiple equilibrium points."
+                },
+                {
+                    question: "What is the definition of a dynamical system?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A system that remains at a single equilibrium point.",
+                        B: "A system that is only described by linear equations.",
+                        C: "A system whose state evolves over time.",
+                        D: "A system with no external inputs."
+                    },
+                    explanation: "The lecture defines a dynamical system as a system that evolves over time, such as a pendulum swinging or a population changing. The state of the system is not static, and its behavior can be described by a set of mathematical equations that govern this evolution."
+                },
+                {
+                    question: "In the context of control systems, what is the role of actuation?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To passively observe the system's behavior.",
+                        B: "To measure the system's output.",
+                        C: "To provide the input that changes the behavior of a dynamical system.",
+                        D: "To model the system using a transfer function."
+                    },
+                    explanation: "Actuation is the action of applying a control input to a dynamical system to change its behavior. The lecture defines a control system as using an 'actuation input' to a 'dynamical system' to change its behavior. Examples of actuators include motors, pumps, and valves."
+                }
+            ],
+
+            "2. Mathematical Modeling": [
+                {
+                    question: "In the context of control systems, what is the purpose of mathematical modeling?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To find the single unique model for a system.",
+                        B: "To create a set of equations that describe the system's dynamics for efficient analysis and design.",
+                        C: "To observe a system's behavior without any external intervention.",
+                        D: "To directly control a system using physical hardware."
+                    },
+                    explanation: "Mathematical modeling is the process of creating a set of mathematical equations that describe the dynamics of a system. This is done to make the analysis and design of control systems more efficient. The lecture also notes that models are not unique and can be created using principles from physics like Newton's laws or Kirchhoff's laws."
+                },
+                {
+                    question: "In the context of the spring-mass-damper system, what physical law is used to derive the equations of motion?",
+                    correct_answer: "C",
+                    options: {
+                        A: "Kirchoff's law",
+                        B: "Faraday's law",
+                        C: "Newton's Second Law",
+                        D: "Ohm's law"
+                    },
+                    explanation: "The lecture uses a spring-mass-damper system as an example to illustrate mathematical modeling. To derive the equations of motion for this mechanical system, Newton's Second Law (ΣF = ma) is applied to a free-body diagram of the mass, considering the external force, spring force, and friction force."
+                },
+                {
+                    question: "What is the Euler-Lagrange equation used for?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To solve linear algebraic equations.",
+                        B: "To model the dynamics of a system, particularly non-linear ones, using kinetic and potential energy.",
+                        C: "To find the eigenvalues of a system matrix.",
+                        D: "To discretize a continuous-time system."
+                    },
+                    explanation: "The lecture introduces the Lagrangian approach to modeling systems, which involves using the Euler-Lagrange equation. This method uses the system's kinetic energy (T) and potential energy (V) to derive the equations of motion. It is particularly useful for modeling complex mechanical systems like a pendulum."
+                },
+                {
+                    question: "In the context of the pendulum model, what is the key difference between using Newton's law and the Lagrangian approach?",
+                    correct_answer: "A",
+                    options: {
+                        A: "Newton's law models the system using forces and torques, while the Lagrangian approach models it using energy.",
+                        B: "Newton's law can only model linear systems, while the Lagrangian approach models non-linear systems.",
+                        C: "The Lagrangian approach can only be used for systems with external inputs.",
+                        D: "Newton's law models the system in the time domain, while the Lagrangian approach models it in the frequency domain."
+                    },
+                    explanation: "The lecture shows two methods for modeling the pendulum: Newton's second law, which uses the sum of torques, and the Lagrangian approach, which uses the difference between kinetic energy (T) and potential energy (V). Both methods arrive at the same differential equations of motion for the system, but they use different fundamental principles for their derivation."
+                }
+            ],
+
+            "3. State-Space Representation": [
+
+                               {
+                    question: "What is a state-space model?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A frequency-domain model of a system.",
+                        B: "A model that uses transfer functions to describe a system.",
+                        C: "A time-domain model that uses a minimal set of state variables to describe the system's dynamics.",
+                        D: "A model that is only applicable to non-linear systems."
+                    },
+                    explanation: "A state-space model is a time-domain representation of a system. It describes the system's dynamics using a set of first-order differential equations that involve a state vector x, which contains the minimum number of variables required to completely describe the system's state. This is a powerful and versatile modeling approach for both linear and non-linear systems."
+                },
+
+                {
+                    question: "What is the key characteristic of a state-space model?",
+                    correct_answer: "C",
+                    options: {
+                        A: "It is only applicable to linear systems.",
+                        B: "It uses a transfer function to model the system.",
+                        C: "It describes the system using a minimum number of variables required to completely describe the system's state.",
+                        D: "It only models a system in the frequency domain."
+                    },
+                    explanation: "The state-space model is a time-domain model that uses a set of state variables. The lecture defines the state of the system as the minimum number of variables required to completely describe the system. This approach provides a comprehensive description of the system's internal dynamics and how they evolve over time."
+                },
+                {
+                    question: "What do the matrices A, B, C, and D represent in a state-space model for a linear-time-invariant (LTI) system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A is the input matrix, B is the system matrix, C is the output matrix, D is the feedforward matrix.",
+                        B: "A is the system matrix, B is the input matrix, C is the output matrix, D is the feedforward matrix.",
+                        C: "A, B, C, and D are all state vectors.",
+                        D: "A is the Jacobian matrix, B is the observability matrix, C is the controllability matrix, and D is the identity matrix."
+                    },
+                    explanation: "In the general form of a linear state-space model, the matrices are defined as follows: A is the system matrix, B is the input matrix, C is the output matrix, and D is the feedforward matrix. These matrices are crucial for defining the relationships between the state variables, inputs, and outputs of the system."
+                },
+                {
+                    question: "What is the difference between a linear-time-invariant (LTI) system and a linear-time-varying (LTV) system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "LTI systems are always stable, while LTV systems are always unstable.",
+                        B: "In LTI systems, the system matrices (A, B, C, D) are constant, while in LTV systems, they are functions of time.",
+                        C: "LTI systems are modeled in the time domain, while LTV systems are modeled in the frequency domain.",
+                        D: "LTV systems are always non-linear, while LTI systems are always linear."
+                    },
+                    explanation: "The lecture explicitly shows the state-space equations for both LTI and LTV systems. For an LTI system, the matrices A, B, C, and D are constant. For an LTV system, these matrices are functions of time, which means the system's dynamics change over time."
+                },
+                {
+                    question: "What is the state vector x in a state-space model?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A vector that contains the system's inputs and outputs.",
+                        B: "A vector that contains the minimum number of variables required to completely describe the system's state.",
+                        C: "A vector that is always zero.",
+                        D: "A vector that only contains the system's output."
+                    },
+                    explanation: "The state vector x is a set of variables that provides the minimum information needed to describe the system's state at any given time. The values of these state variables at any time t are sufficient to determine the future state of the system for any given input. For the pendulum, the state vector is typically the angle and angular velocity."
+                }
+            ],
+
+            "4. System Properties": [
+                {
+                    question: "What is a linear system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A system where the equations are non-linear.",
+                        B: "A system that can be described by linear differential or difference equations.",
+                        C: "A system that always has a unique equilibrium point.",
+                        D: "A system that is always stable."
+                    },
+                    explanation: "A linear system is one whose dynamics can be described by linear equations, either differential equations for continuous-time systems (ẋ = Ax + Bu) or difference equations for discrete-time systems (x(k+1) = Ax(k) + Bu(k)). In these systems, the principles of superposition and homogeneity hold."
+                },
+                {
+                    question: "What is a continuous-time system?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A system whose state changes only at discrete time intervals.",
+                        B: "A system that is always linear and time-invariant.",
+                        C: "A system whose state evolves continuously over time and is described by differential equations.",
+                        D: "A system that can only be modeled by a transfer function."
+                    },
+                    explanation: "A continuous-time system is a system where the state and output are defined for all values of time. The dynamics of such a system are described by differential equations, which model the continuous rate of change of the state variables. Most physical systems, such as a pendulum or a spring-mass system, are inherently continuous-time."
+                },
+                {
+                    question: "What is a discrete-time system?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A system that is only defined by a transfer function.",
+                        B: "A system where the state evolves continuously over time.",
+                        C: "A system where the state changes only at discrete intervals of time.",
+                        D: "A system that is always linear and time-invariant."
+                    },
+                    explanation: "A discrete-time system is a system where the state is defined and changes only at discrete time steps, such as at t = 0, 1, 2.... This is in contrast to a continuous-time system, where the state evolves continuously over time. The Leslie Population model is given as an example."
+                },
+                {
+                    question: "What is the difference between a continuous-time and a discrete-time system?",
+                    correct_answer: "A",
+                    options: {
+                        A: "Continuous-time systems are modeled with differential equations, while discrete-time systems are modeled with difference equations.",
+                        B: "Continuous-time systems are always stable, while discrete-time systems are always unstable.",
+                        C: "Continuous-time systems are only used in robotics, while discrete-time systems are only used in signal processing.",
+                        D: "Continuous-time systems are always linear, while discrete-time systems are always non-linear."
+                    },
+                    explanation: "The core difference lies in how their dynamics are described. A continuous-time system's state evolves continuously, and its behavior is defined by differential equations. A discrete-time system's state is only defined at discrete time intervals, and its dynamics are described by difference equations. This distinction is fundamental to whether the system is implemented in an analog or digital environment."
+                }
+            ],
+
+            "5. Stability Analysis": [
+                {
+                    question: "According to the lecture, what are the conditions for a linear system to be considered stable based on its eigenvalues?",
+                    correct_answer: "C",
+                    options: {
+                        A: "The system is stable if at least one eigenvalue has a positive real part.",
+                        B: "The system is stable if at least one eigenvalue has a negative real part.",
+                        C: "The system is stable if all eigenvalues have negative real parts.",
+                        D: "The system is stable if all eigenvalues are complex conjugates."
+                    },
+                    explanation: "The lecture states that a linear system is stable if all eigenvalues of the system matrix (A) have negative real parts. If even one eigenvalue has a positive real part, the system is considered unstable. This is a fundamental concept in stability analysis, as the eigenvalues determine how the system's state evolves over time."
+                },
+                {
+                    question: "What is the meaning of a Hurwitz matrix in the context of stability?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A matrix where all eigenvalues have positive real parts.",
+                        B: "A matrix where all eigenvalues have negative real parts.",
+                        C: "A matrix that is always symmetric and positive definite.",
+                        D: "A matrix used for calculating the observability of a system."
+                    },
+                    explanation: "The lecture defines a Hurwitz matrix as one where all of its eigenvalues have negative real parts. This property is directly related to the stability of a linear system. A linear system is stable if and only if its system matrix (A) is Hurwitz."
+                },
+                {
+                    question: "What does it mean for a system to be marginally stable?",
+                    correct_answer: "C",
+                    options: {
+                        A: "The system's state goes to infinity.",
+                        B: "The system's state approaches zero over time.",
+                        C: "The system's state remains in a bounded region but does not go to zero, with some eigenvalues having a real part of zero.",
+                        D: "The system is asymptotically stable."
+                    },
+                    explanation: "A marginally stable system is a special case of stability where the system's state does not go to zero, but it remains bounded. This occurs when some of the eigenvalues of the system matrix (A) have a real part of zero. The lecture shows this with the example of a spring-mass system, where oscillations continue indefinitely without growing or decaying."
+                },
+                {
+                    question: "What is the difference between stability and asymptotic stability for a non-linear system?",
+                    correct_answer: "A",
+                    options: {
+                        A: "Asymptotic stability requires the system to return to the equilibrium point, while stability only requires it to stay in a bounded region.",
+                        B: "Asymptotic stability is a property of linear systems, while stability is a property of non-linear systems.",
+                        C: "Stability requires the system to return to the origin, while asymptotic stability does not.",
+                        D: "There is no difference between the two terms."
+                    },
+                    explanation: "The lecture provides a generalized notion of stability for non-linear systems. An equilibrium is stable if, for a small initial disturbance, the system's state remains within a small bounded neighborhood. An equilibrium is asymptotically stable if it is also stable and the system's state eventually returns to the equilibrium point as time goes to infinity."
+                },
+                {
+                    question: "What is the significance of the eigenvalues of the system matrix A?",
+                    correct_answer: "C",
+                    options: {
+                        A: "They determine the system's controllability and observability.",
+                        B: "They define the system's output equation.",
+                        C: "They determine the system's stability and dynamic behavior.",
+                        D: "They are always positive for a stable system."
+                    },
+                    explanation: "The eigenvalues of the system matrix A are crucial as they determine the stability and dynamic behavior of a linear system. Their real parts dictate whether the system is stable (negative real parts), unstable (positive real parts), or marginally stable (zero real parts). Their imaginary parts influence the oscillatory nature of the system's response."
+                }
+            ],
+
+            "6. Lyapunov Methods": [
+                {
+                    question: "What is the Indirect Method or Lyapunov's Indirect Method?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A method that directly checks if the eigenvalues of a system are negative.",
+                        B: "A method that uses a Lyapunov function to determine stability without explicitly solving the system's equations.",
+                        C: "A method that linearizes a non-linear system around an equilibrium point and checks the stability of the linearized system.",
+                        D: "A method that uses phase-plane analysis to visualize system stability."
+                    },
+                    explanation: "Lyapunov's Indirect Method, also known as linearization, is a method for analyzing the stability of a non-linear system. It involves linearizing the system around an equilibrium point by using the Jacobian matrix and then checking the eigenvalues of the resulting linear system. If the eigenvalues have negative real parts, the original non-linear system is asymptotically stable around that equilibrium."
+                },
+                {
+                    question: "What does it mean for a function V(x) to be radially unbounded in Lyapunov's Direct Method?",
+                    correct_answer: "D",
+                    options: {
+                        A: "V(x) is always positive.",
+                        B: "V(x) is always negative.",
+                        C: "V(x) is a function of time.",
+                        D: "V(x) goes to infinity as the magnitude of x goes to infinity."
+                    },
+                    explanation: "In Lyapunov's Direct Method, a radially unbounded function V(x) is a requirement for proving global asymptotic stability. It means that the value of the function V(x) grows without bound as the magnitude of the state vector x also grows without bound. This ensures that the Lyapunov function can enclose the entire state space."
+                },
+                {
+                    question: "What is the main purpose of Lyapunov's Direct Method in control systems analysis?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To linearize a non-linear system around an equilibrium point.",
+                        B: "To find the eigenvalues of a system's matrix.",
+                        C: "To determine the stability of a system without solving the differential equations.",
+                        D: "To find the optimal control gain for a system."
+                    },
+                    explanation: "Lyapunov's Direct Method, also known as the Second Method, is a powerful tool for analyzing the stability of a system. It involves finding a scalar function (a Lyapunov function) that acts like a generalized energy function. By examining the properties of this function and its time derivative, one can determine a system's stability without ever having to solve the system's differential equations, which can be a difficult task."
+                },
+                {
+                    question: "What is the definition of a positive definite function in Lyapunov's Direct Method?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A function that is always negative.",
+                        B: "A function that is zero everywhere.",
+                        C: "A function that is always positive everywhere except at the origin, where it is zero.",
+                        D: "A function that goes to infinity as time goes to infinity."
+                    },
+                    explanation: "A positive definite function is a crucial requirement for a Lyapunov function. It must be strictly positive for all values of its argument except at the origin, where it is zero. This property ensures that the function has a bowl-like shape, with its minimum at the origin, which is used to prove the stability of a system."
+                },
+                {
+                    question: "What does a Lyapunov function V(x) need to satisfy to prove asymptotic stability?",
+                    correct_answer: "A",
+                    options: {
+                        A: "V(x) is positive definite and V_dot(x) is negative definite.",
+                        B: "V(x) is negative definite and V_dot(x) is positive definite.",
+                        C: "V(x) is zero at all times.",
+                        D: "V(x) is a constant value."
+                    },
+                    explanation: "According to Lyapunov's Direct Method, a system is asymptotically stable if a Lyapunov function V(x) can be found such that V(x) is positive definite and its time derivative V_dot(x) is negative definite. This means that the system is constantly losing 'energy' and will eventually return to the origin."
+                }
+            ],
+
+            "7. Nonlinear Phenomena": [
+                {
+                    question: "What is a limit cycle in the context of non-linear systems?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A stable equilibrium point where the system state does not change.",
+                        B: "An isolated periodic orbit that the system's trajectory converges to.",
+                        C: "A trajectory that goes to infinity in finite time.",
+                        D: "A linear oscillation that can be described by a sine wave."
+                    },
+                    explanation: "A limit cycle is a phenomenon unique to non-linear systems. It is defined as an isolated periodic orbit, meaning the system's trajectory eventually falls into a repeating pattern, or cycle, that is not an equilibrium point. The lecture provides the example of the Van der Pol oscillator to illustrate this concept."
+                },
+                {
+                    question: "What is the Finite escape-time phenomenon?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A situation where a system's state asymptotically approaches an equilibrium point.",
+                        B: "A situation where the system's state remains bounded over time.",
+                        C: "A phenomenon where a system's state goes to infinity in a finite amount of time.",
+                        D: "A condition that only occurs in linear systems."
+                    },
+                    explanation: "Finite escape-time is a phenomenon that can occur in non-linear systems. It is a situation where the solution to the system's differential equations goes to infinity at a finite time, rather than approaching infinity as time goes to infinity. The lecture gives an example where the solution x(t) goes to infinity as t approaches a finite value t0."
+                },
+                {
+                    question: "What does chaos refer to in the context of non-linear systems?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A state where the system's trajectory repeats itself perfectly.",
+                        B: "A state where the system's trajectory is unstable and goes to infinity.",
+                        C: "A state of irregular oscillation that never exactly repeats.",
+                        D: "A state where the system's state remains at a single equilibrium point."
+                    },
+                    explanation: "Chaos is a phenomenon unique to non-linear systems, characterized by irregular oscillations that never exactly repeat. The lecture gives the Lorenz system, which models atmospheric convection, as a classic example of a chaotic system. This is different from a limit cycle, which is a periodic and repeating oscillation."
+                },
+                {
+                    question: "What is a limit cycle in a non-linear system?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A stable equilibrium point.",
+                        B: "A trajectory that goes to infinity.",
+                        C: "A stable, isolated, periodic orbit that neighboring trajectories converge to.",
+                        D: "A system with chaotic behavior."
+                    },
+                    explanation: "A limit cycle is a phenomenon unique to non-linear systems. It is an isolated, closed trajectory in the phase plane, meaning that nearby trajectories either spiral into it (stable) or spiral away from it (unstable). Unlike a simple oscillation, it is not an equilibrium point and is a characteristic behavior of certain non-linear systems, such as the Van der Pol oscillator mentioned in the lecture."
+                }
+            ],
+
+            "8. System Analysis Tools": [
+                {
+                    question: "What is the Jacobian matrix used for?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To calculate the total energy of a system.",
+                        B: "To linearize a non-linear system.",
+                        C: "To solve the state-space equations for a linear system.",
+                        D: "To find the unique equilibrium point of a system."
+                    },
+                    explanation: "The Jacobian matrix, which contains partial derivatives of the system's functions, is used to linearize a non-linear system around a specific point. This allows a complex non-linear system to be approximated as a simpler linear system for a local analysis of its behavior, particularly for stability studies."
+                },
+                {
+                    question: "What is a Phase Plane used for in control systems analysis?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To find the eigenvalues of a system.",
+                        B: "To analyze the stability of linear systems.",
+                        C: "To analyze the behavior of non-linear systems by plotting their state variables against each other.",
+                        D: "To discretize a continuous-time system."
+                    },
+                    explanation: "A Phase Plane is a graphical tool used to analyze the behavior of dynamical systems, particularly non-linear ones. It is a plot of one state variable against another, which allows for a visual understanding of the system's trajectory, stability, and phenomena like limit cycles."
+                },
+                {
+                    question: "What is the state-transition matrix for a linear-time-invariant (LTI) system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A matrix that converts a continuous-time system to a discrete-time system.",
+                        B: "A matrix that describes how the system's state evolves over time from an initial state.",
+                        C: "A matrix used to check the controllability of a system.",
+                        D: "A matrix that is always equal to the identity matrix."
+                    },
+                    explanation: "The state-transition matrix, denoted as e^(At), is a fundamental concept for solving LTI systems. It describes how the system's state at time 't' is related to its initial state at time 't0'. It essentially provides the unforced solution to the system's differential equations and is computed using methods like infinite series, eigenvalues and eigenvectors, or Laplace transforms."
+                },
+                {
+                    question: "What is the definition of a transfer function?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A mathematical model that describes a system in the time domain.",
+                        B: "The ratio of the Laplace transform of the output to the Laplace transform of the input, with zero initial conditions.",
+                        C: "A matrix that checks the controllability of a system.",
+                        D: "A method for linearizing a non-linear system."
+                    },
+                    explanation: "A transfer function is a frequency-domain model used for linear systems. It is the ratio of the Laplace transform of the output to the Laplace transform of the input, assuming all initial conditions are zero. This compact representation is useful for analyzing system response, stability, and designing controllers using classical methods."
+                }
+            ],
+
+            "9. Controllability & Observability": [
+                {
+                    question: "What is the definition of a controllable system?",
+                    correct_answer: "D",
+                    options: {
+                        A: "A system where the state can be driven to the origin from any initial state.",
+                        B: "A system where the output can be determined from the initial state and input.",
+                        C: "A system where the initial state can be uniquely determined from the output and input.",
+                        D: "A system where any initial state can be driven to any final state in a finite amount of time by a suitable input."
+                    },
+                    explanation: "The lecture provides a formal definition of controllability. A linear-time-invariant (LTI) system is controllable if, for any initial state and any final state, there exists an input signal that can drive the system from the initial state to the final state in a finite amount of time. The controllability matrix is used to check for this property."
+                },
+                {
+                    question: "What is the observability of an LTI system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "The ability to drive the system to a desired state.",
+                        B: "The ability to reconstruct the initial state of the system from its output and input signals.",
+                        C: "The ability to predict the future state of the system without any input.",
+                        D: "The ability to measure all internal states of the system directly."
+                    },
+                    explanation: "Observability is defined as the property of an LTI system where knowledge of the output and input signals over a finite time interval is enough to uniquely determine the initial state of the system. The observability matrix, created from the C and A matrices, is used to check if a system has this property."
+                },
+                {
+                    question: "What is the controllability matrix and what is its purpose?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A matrix C that checks if a system is observable.",
+                        B: "A matrix O that checks if a system is controllable.",
+                        C: "A matrix C that is formed from the A and B matrices to check if a system is controllable.",
+                        D: "A matrix O that is formed from the C and A matrices to check if a system is observable."
+                    },
+                    explanation: "The controllability matrix, denoted as C, is a matrix formed from the system's matrices A and B. The lecture states a theorem that a linear system is controllable if and only if this matrix is of full rank. This provides a direct method to check the controllability of a system without trying to find an actual input signal."
+                },
+                {
+                    question: "What is the observability matrix and what is its purpose?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A matrix C that checks if a system is controllable.",
+                        B: "A matrix O that checks if a system is observable.",
+                        C: "A matrix O that is formed from the C and A matrices to check if a system is observable.",
+                        D: "A matrix C that is formed from the A and B matrices to check if a system is controllable."
+                    },
+                    explanation: "The observability matrix, denoted as O, is a matrix formed from the system's matrices C and A. The lecture states a theorem that an LTI system is observable if and only if the observability matrix is of full rank. This matrix provides a direct way to determine if the initial state of a system can be reconstructed from its outputs and inputs."
+                },
+                {
+                    question: "What is controllability of an LTI system?",
+                    correct_answer: "B",
+                    options: {
+                        A: "The ability to reconstruct the initial state from the output.",
+                        B: "The ability to drive the system from any initial state to any final state in a finite amount of time using a suitable input.",
+                        C: "The ability of the system to be stable.",
+                        D: "The ability to eliminate all external disturbances."
+                    },
+                    explanation: "Controllability is a fundamental property of a control system. It is the ability to move a system from any initial state to any desired final state within a finite time using a valid control input. The lecture describes a formal method to check for this property using the rank of the controllability matrix, which is constructed from the system matrices A and B."
+                }
+            ],
+
+            "10. Control Objectives": [
+                {
+                    question: "What is the definition of regulation as a control objective?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To achieve a desired output value.",
+                        B: "To handle changes in the set point of the system.",
+                        C: "To compensate for external disturbances to maintain a constant output.",
+                        D: "To minimize a user-defined cost function."
+                    },
+                    explanation: "The lecture defines regulation as the control objective of compensating for external disturbances. The goal is to maintain a constant output or state, even when faced with unexpected external influences. The example of a regulator is a voltage regulator, which maintains a constant output voltage despite fluctuations in the input voltage."
+                },
+                {
+                    question: "What is the goal of tracking as a control objective?",
+                    correct_answer: "D",
+                    options: {
+                        A: "To minimize the control effort.",
+                        B: "To compensate for external disturbances.",
+                        C: "To achieve a desired final state.",
+                        D: "To handle changes in the set point or reference signal."
+                    },
+                    explanation: "The lecture defines tracking as the control objective where the goal is to handle changes in the set point or reference signal. The control system must ensure that the output of the system follows a changing reference signal. This is a common objective in robotics and other dynamic systems."
+                },
+                {
+                    question: "What is the main difference between regulation and tracking?",
+                    correct_answer: "A",
+                    options: {
+                        A: "Regulation deals with maintaining an output against disturbances, while tracking deals with following a changing set point.",
+                        B: "Regulation deals with following a changing set point, while tracking deals with maintaining an output against disturbances.",
+                        C: "Regulation is for non-linear systems, while tracking is for linear systems.",
+                        D: "Regulation is an open-loop control objective, while tracking is a closed-loop objective."
+                    },
+                    explanation: "The lecture distinguishes between two main control objectives. Regulation is the goal of a controller to maintain a system's output at a constant value, despite external disturbances. Tracking is the goal of a controller to make a system's output follow a changing set point or reference signal. Both are common objectives in closed-loop control systems."
+                },
+                {
+                    question: "According to the lecture, what is the cost function in optimal control used to define?",
+                    correct_answer: "C",
+                    options: {
+                        A: "The initial state of the system.",
+                        B: "The constraints on the system's dynamics.",
+                        C: "A measure of performance and effort to be minimized.",
+                        D: "The eigenvalues of the system matrix."
+                    },
+                    explanation: "The cost function, or objective function, is a crucial part of optimal control. It is a mathematical expression that quantifies the desired performance of the system and the effort required to achieve it. The goal of the optimal control problem is to find a control input that minimizes this cost function, thereby finding the best balance between performance and effort."
+                }
+            ],
+
+            "11. Open-Loop vs Closed-Loop": [
+                {
+                    question: "What is a key difference between open-loop and closed-loop control systems?",
+                    correct_answer: "B",
+                    options: {
+                        A: "Open-loop systems use feedback from the system's output, while closed-loop systems do not.",
+                        B: "Closed-loop systems use feedback from the system's output, while open-loop systems do not.",
+                        C: "Open-loop systems are more complex and expensive.",
+                        D: "Closed-loop systems are always unstable, while open-loop systems are always stable."
+                    },
+                    explanation: "The lecture explains the difference between open-loop and closed-loop control systems. An open-loop system does not use feedback from the controlled output, relying on a pre-programmed input. In contrast, a closed-loop system uses feedback by measuring the output and comparing it to a reference, generating an error signal that is used to adjust the control input. This feedback mechanism allows closed-loop systems to be more robust to disturbances."
+                },
+                {
+                    question: "Which of the following is an example of an open-loop control system mentioned in the lecture?",
+                    correct_answer: "B",
+                    options: {
+                        A: "An air conditioner.",
+                        B: "A washing machine.",
+                        C: "A human brain.",
+                        D: "A refrigerator."
+                    },
+                    explanation: "The lecture provides examples of both open-loop and closed-loop systems. The washing machine is cited as an example of an open-loop system, as it proceeds through its cycles based on a pre-set timer without measuring and reacting to the cleanliness of the clothes. In contrast, an AC unit or a geyser are given as examples of closed-loop systems."
+                },
+                {
+                    question: "What is the main challenge of using an open-loop controller?",
+                    correct_answer: "B",
+                    options: {
+                        A: "It is very expensive to implement.",
+                        B: "It requires constant recalibration and is sensitive to disturbances.",
+                        C: "It can only be used for linear systems.",
+                        D: "It is difficult to design."
+                    },
+                    explanation: "Open-loop controllers have several disadvantages, as noted in the lecture. They are susceptible to disturbances, which can cause the output to drift from the desired value. They also require frequent recalibration to maintain accuracy, as they do not use feedback to correct for errors."
+                },
+                {
+                    question: "According to the lecture, what is the main reason a human brain is a good example of a closed-loop control system?",
+                    correct_answer: "C",
+                    options: {
+                        A: "It does not use feedback.",
+                        B: "It uses a pre-set timer to perform tasks.",
+                        C: "It takes an action, observes the result, and adjusts its actions based on the error.",
+                        D: "It is an open-loop system."
+                    },
+                    explanation: "The lecture uses the human brain as a good example of a closed-loop control system. When a human performs an action, the brain uses feedback from the environment (e.g., visual input, muscle feedback) to continuously compare the actual result with the desired result and makes adjustments as needed to correct for any error. This is the essence of a closed-loop system."
+                },
+                {
+                    question: "What is the key advantage of a closed-loop control system over an open-loop one?",
+                    correct_answer: "B",
+                    options: {
+                        A: "It is simpler and cheaper to implement.",
+                        B: "It is more robust to disturbances and modeling errors.",
+                        C: "It can only be used for linear systems.",
+                        D: "It does not require a mathematical model."
+                    },
+                    explanation: "A closed-loop control system uses feedback from the system's output to adjust its control input. This feedback mechanism allows it to automatically correct for external disturbances and inaccuracies in the system model. As a result, closed-loop systems are much more robust and reliable than open-loop systems, which operate without any knowledge of the system's actual output."
+                }
+            ],
+
+            "12. Classical Controllers": [
+                {
+                    question: "What is the purpose of a proportional-integral-derivative (PID) controller?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To provide a single control gain for the entire system.",
+                        B: "To only use the current error to generate the control input.",
+                        C: "To use the error, the integral of the error, and the derivative of the error to generate a control input for precise system control.",
+                        D: "To linearize a non-linear system around an equilibrium point."
+                    },
+                    explanation: "A PID controller combines three components: proportional, integral, and derivative. The proportional component contributes to stability, the integral component helps with tracking and disturbance rejection, and the derivative component provides a fast response and is sensitive to noise. These three terms work together to provide a robust control input to a system."
+                },
+                {
+                    question: "What is the key advantage of a proportional controller over a bang-bang controller?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A proportional controller provides a fast response, while a bang-bang controller is slow.",
+                        B: "A proportional controller results in a smooth operation, while a bang-bang controller can be too aggressive and lead to overshooting.",
+                        C: "A proportional controller is less expensive to implement.",
+                        D: "A proportional controller can only be used for non-linear systems."
+                    },
+                    explanation: "The lecture contrasts a bang-bang controller, which is very aggressive, with a proportional controller. A bang-bang controller switches between maximum positive and negative control inputs, which can be problematic and lead to overheating or overshooting. A proportional controller, on the other hand, generates a control input proportional to the error, resulting in a smoother, more controlled operation."
+                },
+                {
+                    question: "What is the main disadvantage of using a proportional (P) controller?",
+                    correct_answer: "A",
+                    options: {
+                        A: "It can result in a steady-state error.",
+                        B: "It is very expensive to implement.",
+                        C: "It is always unstable.",
+                        D: "It cannot handle non-linear systems."
+                    },
+                    explanation: "The lecture's example of a proportional controller highlights that it can result in a steady-state error. The control input is proportional to the error, but as the error gets smaller, the control input also gets smaller. This can lead to a situation where the error never quite goes to zero, leaving a small, but persistent, offset from the desired set point."
+                },
+                {
+                    question: "What is the purpose of the I term in a PID controller?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To provide a slow response and help with disturbance rejection.",
+                        B: "To contribute to stability and medium-rate response.",
+                        C: "To provide a fast response and be sensitive to noise.",
+                        D: "To ensure the steady-state error is zero."
+                    },
+                    explanation: "The I term, or the derivative component, in a PID controller is responsible for the fast-rate of response. It anticipates future error by looking at the rate of change of the current error. However, this also makes it very sensitive to noise in the system, which is a known drawback."
+                },
+                {
+                    question: "What is the purpose of the I term (integral) in a PID controller?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To increase the speed of response.",
+                        B: "To eliminate the steady-state error.",
+                        C: "To predict future error.",
+                        D: "To dampen oscillations."
+                    },
+                    explanation: "The integral term in a PID controller accumulates the error over time. Its primary function is to eliminate the steady-state error, which is the persistent, small error that can remain when only a proportional controller is used. By integrating the error, the controller's output continues to grow as long as the error exists, forcing it to eventually go to zero."
+                }
+            ],
+
+            "13. State-Space Control": [
+                {
+                    question: "What is the pole-placement controller used for?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To randomly assign eigenvalues to a system.",
+                        B: "To place the system's poles (eigenvalues) at desired locations to achieve a specific behavior.",
+                        C: "To calculate the state-transition matrix.",
+                        D: "To check the observability of a system."
+                    },
+                    explanation: "The goal of a pole-placement controller is to strategically place the poles (eigenvalues) of the closed-loop system at desired locations in the complex plane. By changing the eigenvalues, we can modify the system's behavior, for example, making it more stable or faster-responding. This is done by designing a state-feedback control law, u = -Kx, where K is the gain matrix that needs to be calculated."
+                },
+                {
+                    question: "What is a key trade-off when designing a pole-placement controller?",
+                    correct_answer: "C",
+                    options: {
+                        A: "A trade-off between system performance and controllability.",
+                        B: "A trade-off between system stability and observability.",
+                        C: "A trade-off between the speed of response and the required control effort.",
+                        D: "A trade-off between linearity and non-linearity."
+                    },
+                    explanation: "The lecture highlights a crucial trade-off in pole-placement design. Placing poles far to the left of the imaginary axis in the complex plane (i.e., giving them larger negative real parts) results in a faster-responding system. However, this often requires a larger control effort (larger gains). Conversely, placing poles closer to the imaginary axis leads to a more sluggish response with less control effort."
+                },
+                {
+                    question: "According to the lecture, which of the following is NOT an advantage of a state-space controller over a classical controller (e.g., PID)?",
+                    correct_answer: "D",
+                    options: {
+                        A: "It can accommodate input and state constraints.",
+                        B: "It can be used with multiple loops.",
+                        C: "It provides a control over the internal states of the system.",
+                        D: "The gains do not need to be retuned if the system changes."
+                    },
+                    explanation: "The lecture lists several advantages of state-space controllers, such as accommodating constraints and controlling internal states. However, the lecture also states that a drawback of PID controllers is that their gains need to be retuned if the system changes, but this is a characteristic of all controllers, including state-space controllers, not a distinguishing advantage. Therefore, it is not an advantage that a state-space controller's gains do not need to be retuned."
+                },
+                {
+                    question: "Why are control engineers interested in placing the poles (eigenvalues) of a system's closed-loop transfer function?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To ensure the system is not controllable.",
+                        B: "To ensure the system is not observable.",
+                        C: "To modify the behavior of the system, such as its speed of response and stability.",
+                        D: "To find the equilibrium points of the system."
+                    },
+                    explanation: "The lecture establishes the connection between a system's eigenvalues and its behavior. The eigenvalues, also called poles, determine the stability and response characteristics of the system. By using state-feedback control, engineers can place these poles at desired locations in the complex plane to make the system more stable, faster, or achieve other performance objectives."
+                },
+                {
+                    question: "What is pole-placement control?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A method for making a system uncontrollable.",
+                        B: "A method for placing the system's poles at desired locations using state-feedback.",
+                        C: "A method for randomly assigning eigenvalues to a system.",
+                        D: "A method for solving the Algebraic Riccati Equation."
+                    },
+                    explanation: "Pole-placement is a state-feedback control technique used to change the dynamics of a system. By calculating an appropriate gain matrix K, the control input u = -Kx can be designed to move the closed-loop system's poles (eigenvalues) to specific, user-defined locations in the complex plane. This allows engineers to tune the system's stability and response characteristics."
+                }
+            ],
+
+            "14. Optimal Control": [
+                {
+                    question: "What is the Linear Quadratic Regulator (LQR) used for?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To find the single best gain for a controller without considering performance or effort.",
+                        B: "To find the optimal control gain (K) to achieve a trade-off between system performance and control effort.",
+                        C: "To convert a non-linear system into a linear one.",
+                        D: "To check the controllability of a system."
+                    },
+                    explanation: "LQR is an optimal control method that aims to find a controller gain (K) that minimizes a user-defined cost function. This cost function is typically a balance between achieving good performance (e.g., minimizing the error) and minimizing the control effort required. The solution involves solving an Algebraic Riccati Equation (ARE) to find the optimal gain."
+                },
+                {
+                    question: "What is the Algebraic Riccati Equation (ARE) used for?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To find the optimal control gain for a PID controller.",
+                        B: "To find the optimal control gain for an LQR controller.",
+                        C: "To linearize a non-linear system.",
+                        D: "To check the observability of a system."
+                    },
+                    explanation: "The Algebraic Riccati Equation (ARE) is a key component of the Linear Quadratic Regulator (LQR) design. Solving the ARE provides the matrix 'S', which is then used to calculate the optimal control gain 'K' that minimizes the LQR cost function. The lecture notes mention that MATLAB has a function care to solve this equation."
+                },
+                {
+                    question: "What is LQR in the context of optimal control?",
+                    correct_answer: "C",
+                    options: {
+                        A: "Linear Qualitative Regulation",
+                        B: "Linear Quantum Robotics",
+                        C: "Linear Quadratic Regulator",
+                        D: "Logarithmic Quadrant Reduction"
+                    },
+                    explanation: "The acronym LQR stands for Linear Quadratic Regulator. It is a type of optimal control that is used to find a state-feedback gain K that minimizes a quadratic cost function. This cost function typically represents a trade-off between the system's performance and the control effort required."
+                },
+                {
+                    question: "What is the purpose of the cost function in an LQR controller?",
+                    correct_answer: "C",
+                    options: {
+                        A: "To define the system's inputs and outputs.",
+                        B: "To measure the system's stability.",
+                        C: "To define a trade-off between the system's performance and the control effort.",
+                        D: "To determine the system's eigenvalues."
+                    },
+                    explanation: "In LQR, the cost function is a quadratic function that the controller tries to minimize. It's a way to mathematically define the desired performance. It is a trade-off between the error (how well the system performs) and the control effort (how much energy is used to control the system). The goal is to find a control input that minimizes this cost function."
+                }
+            ],
+
+            "15. Advanced Control": [
+                {
+                    question: "What is the purpose of Model Predictive Control (MPC)?",
+                    correct_answer: "B",
+                    options: {
+                        A: "To provide a pre-calculated control sequence for a system without any feedback.",
+                        B: "To use a model to predict future system behavior and solve an optimization problem to find the optimal control sequence.",
+                        C: "To only work with linear systems in the frequency domain.",
+                        D: "To find a single constant gain for a controller."
+                    },
+                    explanation: "Model Predictive Control (MPC) uses a model of the system to predict its future behavior over a finite time horizon. It then solves an optimization problem at each time step to find the optimal control input sequence for that horizon. The first control input in this sequence is applied to the system, and the process is repeated at the next time step. This approach is powerful because it can handle non-linear systems and constraints on inputs and states."
+                },
+                {
+                    question: "What is a key advantage of Model Predictive Control (MPC)?",
+                    correct_answer: "C",
+                    options: {
+                        A: "It guarantees a globally optimal solution.",
+                        B: "It is very simple to implement and computationally inexpensive.",
+                        C: "It can accommodate input and state constraints.",
+                        D: "It does not require a mathematical model of the system."
+                    },
+                    explanation: "The lecture lists several advantages of MPC, including its ability to handle non-linear systems, use optimization, and, importantly, account for input and state constraints. This is a major strength of MPC compared to classical control methods like PID, which struggle with such constraints."
+                },
+                {
+                    question: "What is MPC?",
+                    correct_answer: "B",
+                    options: {
+                        A: "A type of linear regression model.",
+                        B: "A control strategy that uses a model to predict future behavior and an optimizer to find the best control input.",
+                        C: "A type of controller that only works for open-loop systems.",
+                        D: "A method for linearizing a non-linear system."
+                    },
+                    explanation: "Model Predictive Control (MPC) is an advanced control strategy. It uses a mathematical model of the system to predict its future behavior over a time horizon. At each time step, an optimization problem is solved to find the optimal control inputs that minimize a cost function while satisfying system constraints. This makes MPC powerful for handling complex systems with constraints."
+                },
+                {
+                    question: "What is the key advantage of Model Predictive Control (MPC) over a classical PID controller?",
+                    correct_answer: "C",
+                    options: {
+                        A: "It is a simple and computationally cheap control strategy.",
+                        B: "It is guaranteed to be stable for all systems.",
+                        C: "It can handle input and state constraints explicitly in the control design.",
+                        D: "It does not require a mathematical model of the system."
+                    },
+                    explanation: "One of the most significant advantages of MPC is its ability to handle system constraints. It uses an optimization problem at each time step to find the best control inputs, and these constraints on the inputs and states can be explicitly included in the optimization, which is difficult or impossible to do with traditional PID controllers."
+                }
+            ],
+
+            "16. Robustness & Performance": [
+                {
+                    question: "What does the term robustness mean in control systems?",
+                    correct_answer: "B",
+                    options: {
+                        A: "The ability of a system to achieve a desired output without any control input.",
+                        B: "The ability of a system to remain stable despite disturbances and modeling errors.",
+                        C: "The ability of a system to have a very fast response time.",
+                        D: "The ability of a system to be perfectly linear."
+                    },
+                    explanation: "The lecture defines robustness as the ability of a system to maintain stability and performance in the presence of disturbances and modeling errors. It is a measure of how well a system can handle uncertainties. There is a trade-off between stability and robustness, as a system that is too stable might not respond to actual inputs."
+                },
+                {
+                    question: "What is the difference between stability and robustness?",
+                    correct_answer: "A",
+                    options: {
+                        A: "Stability is the ability of a system to remain at an equilibrium, while robustness is its ability to handle disturbances.",
+                        B: "Stability is a measure of the control effort, while robustness is a measure of the speed of response.",
+                        C: "Stability is only for linear systems, while robustness is for non-linear systems.",
+                        D: "There is no difference between stability and robustness."
+                    },
+                    explanation: "The lecture differentiates between stability and robustness. Stability is the fundamental property of a system to return to or remain near an equilibrium point. Robustness, on the other hand, is the system's ability to maintain that stability and performance in the presence of disturbances and uncertainties. The lecture highlights that there is often a trade-off between the two, as a system that is too stable may not respond to actual inputs."
+                },
+                {
+                    question: "What is robustness in control systems?",
+                    correct_answer: "A",
+                    options: {
+                        A: "The system's ability to maintain performance in the presence of noise and disturbances.",
+                        B: "The system's ability to be perfectly linear.",
+                        C: "The system's ability to only work with a single type of input.",
+                        D: "The system's ability to always be at an equilibrium point."
+                    },
+                    explanation: "Robustness is the ability of a control system to perform its intended function and maintain stability despite uncertainties. These uncertainties can include external disturbances, noise in the measurements, and inaccuracies in the mathematical model used for the system. A robust system is reliable and performs well in real-world conditions."
+                }
+            ],
+
+            "17. Numerical Methods": [
+                {
+                    question: "What is the basic formula for Euler's explicit method?",
+                    correct_answer: "B",
+                    options: {
+                        A: "xi+1 = xi + f(xi+1)h",
+                        B: "xi+1 = xi + f(xi)h",
+                        C: "xi+1 = f(xi) + h",
+                        D: "xi+1 = xi × f(xi)h"
+                    },
+                    explanation: "Euler's explicit method uses the formula xi+1 = xi + f(xi)h, where h is the step size and f(xi) is the derivative at the current point. This formula approximates the solution by taking a linear step from the current point in the direction given by the slope f(xi). The method assumes the slope remains constant over the interval h, which introduces truncation error."
+                },
+                {
+                    question: "What is the truncation error order for Euler's explicit method?",
+                    correct_answer: "B",
+                    options: {
+                        A: "O(h)",
+                        B: "O(h²)",
+                        C: "O(h³)",
+                        D: "O(h⁴)"
+                    },
+                    explanation: "Euler's explicit method has a local truncation error of O(h²), meaning the error at each step is proportional to h². This comes from the Taylor series expansion where terms of order h² and higher are truncated. While the local truncation error is O(h²), the global error accumulated over many steps is O(h), making Euler's method a first-order accurate method overall."
+                },
+                {
+                    question: "How many slope evaluations does the fourth-order Runge-Kutta method require?",
+                    correct_answer: "C",
+                    options: {
+                        A: "2",
+                        B: "3",
+                        C: "4",
+                        D: "5"
+                    },
+                    explanation: "The fourth-order Runge-Kutta method (RK4) requires four slope evaluations per step: k₁ at the beginning, k₂ and k₃ at the midpoint (using different estimates), and k₄ at the end of the interval. These four slopes are combined using the weighted average formula xi+1 = xi + (k₁ + 2k₂ + 2k₃ + k₄)/6 to achieve fourth-order accuracy."
+                },
+                {
+                    question: "What is the main advantage of the second-order Runge-Kutta method?",
+                    correct_answer: "B",
+                    options: {
+                        A: "Lower computational cost",
+                        B: "Higher accuracy than Euler's method",
+                        C: "Simpler implementation",
+                        D: "No truncation error"
+                    },
+                    explanation: "The second-order Runge-Kutta method achieves higher accuracy than Euler's method by using information from two points within each step. It evaluates slopes at the beginning and end of the interval, then uses their average. This reduces the local truncation error from O(h²) to O(h³), resulting in significantly better accuracy for the same step size, though at the cost of more function evaluations per step."
+                }
+            ]
+        };
+
+        // Initialize the application
+        let currentTopic = '';
+        let allQuestions = [];
+        
+        // Flatten all questions for search
+        Object.keys(controlSystemsData).forEach(topic => {
+            controlSystemsData[topic].forEach(q => {
+                allQuestions.push({...q, topic: topic});
+            });
+        });
+
+        // Render topics in sidebar
+        function renderTopics() {
+            const topicList = document.getElementById('topicList');
+            topicList.innerHTML = '';
+            
+            Object.keys(controlSystemsData).forEach(topic => {
+                const li = document.createElement('li');
+                li.className = 'topic-item';
+                li.innerHTML = `
+                    ${topic.replace(/^\d+\.\s*/, '')}
+                    <span class="topic-counter">${controlSystemsData[topic].length}</span>
+                `;
+                li.onclick = () => showTopic(topic);
+                topicList.appendChild(li);
+            });
+        }
+
+        // Show questions for a specific topic
+        function showTopic(topic) {
+            currentTopic = topic;
+            
+            // Update active topic
+            document.querySelectorAll('.topic-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update header
+            document.getElementById('contentTitle').textContent = topic.replace(/^\d+\.\s*/, '');
+            document.getElementById('contentDescription').textContent = `Explore ${controlSystemsData[topic].length} questions in this topic`;
+            
+            // Hide welcome message
+            document.getElementById('welcomeMessage').style.display = 'none';
+            
+            // Render questions
+            renderQuestions(controlSystemsData[topic]);
+        }
+
+        // Render questions
+        function renderQuestions(questions) {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            if (questions.length === 0) {
+                container.innerHTML = '<div class="no-questions">No questions found matching your search.</div>';
+                return;
+            }
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-card';
+                questionDiv.innerHTML = `
+                    <div class="question-header" onclick="toggleQuestion(${index})">
+                        <h3>${q.question}</h3>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="question-content">
+                        <div class="answer-section">
+                            <div class="answer-label">Correct Answer:</div>
+                            <div class="answer-text">${q.correct_answer}. ${q.options[q.correct_answer]}</div>
+                        </div>
+                        <div class="explanation-section">
+                            <div class="explanation-label">Explanation:</div>
+                            <div class="explanation-text">${q.explanation}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        // Toggle question accordion
+        function toggleQuestion(index) {
+            const cards = document.querySelectorAll('.question-card');
+            const card = cards[index];
+            card.classList.toggle('active');
+        }
+
+        // Search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                
+                if (query === '') {
+                    if (currentTopic) {
+                        renderQuestions(controlSystemsData[currentTopic]);
+                    } else {
+                        document.getElementById('questionsContainer').innerHTML = '';
+                        document.getElementById('welcomeMessage').style.display = 'block';
+                    }
+                    return;
+                }
+                
+                const filteredQuestions = allQuestions.filter(q => 
+                    q.question.toLowerCase().includes(query) ||
+                    q.explanation.toLowerCase().includes(query) ||
+                    Object.values(q.options).some(option => option.toLowerCase().includes(query))
+                );
+                
+                // Update header for search results
+                document.getElementById('contentTitle').textContent = 'Search Results';
+                document.getElementById('contentDescription').textContent = `Found ${filteredQuestions.length} questions matching "${query}"`;
+                document.getElementById('welcomeMessage').style.display = 'none';
+                
+                // Highlight search terms
+                const highlightedQuestions = filteredQuestions.map(q => ({
+                    ...q,
+                    question: highlightText(q.question, query),
+                    explanation: highlightText(q.explanation, query),
+                    options: Object.keys(q.options).reduce((acc, key) => {
+                        acc[key] = highlightText(q.options[key], query);
+                        return acc;
+                    }, {})
+                }));
+                
+                renderQuestions(highlightedQuestions);
+            });
+        }
+
+        // Highlight search terms
+        function highlightText(text, query) {
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTopics();
+            setupSearch();
+            
+            // Make toggleQuestion function global
+            window.toggleQuestion = toggleQuestion;
+        });
+    </script>
+</body>
+</html>
